@@ -1,0 +1,7 @@
+# Datasets (e.g. MNIST) stay local; the placeholder keeps the folder in clones.
+data/*
+!data/.gitkeep
+
+# Build outputs
+build/
+*.o
