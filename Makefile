@@ -1,5 +1,5 @@
 CC     := gcc
-CFLAGS := -std=c11 -Wall -Wextra -g -Iinclude
+CFLAGS := -std=c11 -Wall -Wextra -O2 -g -Iinclude
 LDLIBS := -lm
 
 # Overridden by the asan target, which re-invokes make with its own
