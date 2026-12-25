@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A neural network built from scratch in C11 (eventual target: STM32).
+A neural network built from scratch in C11 (eventual target: ESP32-S3).
 
 ## Project rules
 
