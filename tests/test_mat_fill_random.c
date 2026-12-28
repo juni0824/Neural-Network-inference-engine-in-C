@@ -1,7 +1,15 @@
 #include "matrix.h"
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+/* mat_fill_random, values in [lo, hi).
+ *
+ * Partitions:  range below zero, across zero, above zero
+ * Boundaries:  lo = 0, hi = 0;  narrowest range (one float) and widest range;
+ *              dimension 0 | 1
+ * Not tested: lo >= hi, because matrix.h doesn't say what should happen. */
 
 /* Fills m and returns how many elements fall outside [lo, hi). */
 static int count_outside(Matrix *m, float lo, float hi) {
@@ -56,7 +64,48 @@ int main(void) {
         failures++;
     }
 
+    /* One range per partition, plus ranges that start or end at 0. Besides
+     * staying inside, 2000 values should reach the outer tenth at each end. */
+    const struct { float lo, hi; } ranges[] = {
+        {-3.0f, -1.0f}, {-2.0f, 0.0f}, {-1.0f, 1.0f}, {0.0f, 2.0f}, {1.0f, 3.0f},
+        {-FLT_MAX, FLT_MAX},
+    };
+    for (size_t r = 0; r < sizeof ranges / sizeof ranges[0]; r++) {
+        const float lo = ranges[r].lo, hi = ranges[r].hi;
+        outside = count_outside(&a, lo, hi);
+        if (outside) {
+            fprintf(stderr, "fill_random: %d values outside [%g, %g)\n", outside, lo, hi);
+            failures++;
+        }
+        float min = mat_get(&a, 0, 0), max = min;
+        for (size_t i = 0; i < a.rows; i++) {
+            for (size_t j = 0; j < a.cols; j++) {
+                min = fminf(min, mat_get(&a, i, j));
+                max = fmaxf(max, mat_get(&a, i, j));
+            }
+        }
+        /* double, because hi - lo overflows float for the widest range. */
+        const double tenth = ((double)hi - lo) / 10;
+        if (min > lo + tenth || max < hi - tenth) {
+            fprintf(stderr, "fill_random: [%g, %g) only produced %g to %g\n",
+                    lo, hi, min, max);
+            failures++;
+        }
+    }
+
     mat_free(&a);
     mat_free(&b);
+
+    /* Smallest shapes. The empty ones must simply not crash. */
+    const size_t shapes[][2] = {{1, 1}, {0, 0}, {0, 3}, {3, 0}};
+    for (size_t k = 0; k < sizeof shapes / sizeof shapes[0]; k++) {
+        Matrix m = mat_create(shapes[k][0], shapes[k][1]);
+        if (count_outside(&m, 1.0f, 2.0f)) {
+            fprintf(stderr, "fill_random: %zux%zu outside [1, 2)\n", m.rows, m.cols);
+            failures++;
+        }
+        mat_free(&m);
+    }
+
     return failures ? 1 : 0;
 }

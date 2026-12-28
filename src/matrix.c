@@ -2,9 +2,15 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
+
 
 // Creates a new matrix with the specified number of rows and columns, initialized to zero.
 Matrix mat_create(size_t rows, size_t cols) {
+    if (cols != 0 && rows > SIZE_MAX / cols) {
+        fprintf(stderr, "Matrix shape (%zu, %zu) is too large\n", rows, cols);
+        abort();
+    }
     Matrix m;
     m.rows = rows;
     m.cols = cols;
