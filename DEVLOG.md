@@ -15,7 +15,7 @@
 - Learned: "rb" not "r" on Windows, functions must be declared before use, CI's -Werror catches ignored fread return values
 - Next: magic-number check, load pixels into a Matrix (/255), labels, ASCII-print one digit
 
-## 2026-12-31: M2, MNIST loaders (written myself)
+## 2026-12-31: M2, MNIST loaders
 - mnist_load_images: N x 784 Matrix, pixels scaled to [0, 1]; reads one 784-byte image at a time into a reused buffer instead of one 47 MB read
 - mnist_load_labels: malloc'd uint8_t array, count returned through an output parameter
 - Every error path closes the file and frees what it allocated; bad files return NULL/empty (user error), not abort()
